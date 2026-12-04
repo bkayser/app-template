@@ -1,0 +1,11 @@
+node_modules
+.next
+.next-e2e
+.git
+.claude
+.vercel
+.env*
+!.env.example
+test-results
+playwright-report
+*.md

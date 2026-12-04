@@ -30,19 +30,6 @@ The architecture rules are in `CLAUDE.md`. The reasons are in `docs/DECISIONS.md
    - `CLAUDE.md`: the project paragraph and the branch and deploy flow
 3. Follow Local development below.
 
-### One-time: install the hook and CI workflow
-
-The pre-push hook and the GitHub Actions workflow sit in `setup/` because the tool that
-wrote this template isn't allowed to write to `.husky/` or `.github/`. Move them into place
-once, and delete this section:
-
-```sh
-mkdir -p .husky .github/workflows
-mv setup/pre-push .husky/pre-push
-mv setup/ci.yml .github/workflows/ci.yml
-rmdir setup
-```
-
 ## Local development
 
 Needs Node 22 or newer (CI and the image use 24) and Docker.
