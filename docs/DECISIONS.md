@@ -103,6 +103,62 @@ Neither app uses Supabase.
   `APP_ENV=production` and the rest of `.env.example`; restore a `pg_dump` into Cloud SQL
   (or keep Neon); point Cloud Scheduler at `/api/jobs/daily`. No code changes.
 
+## When not to use this template
+
+Start container-first (Cloud Run or similar) instead when the app needs long-running
+processes, websockets, heavy compute, or an R runtime (plumber, Shiny). Serverless hosting
+fights all of those, and the request/response shape this template assumes doesn't fit.
+
+## Status and known gaps
+
+As of December 2026, when the template was first written:
+
+- **The Docker image has never been built.** The standalone server it ships was run and
+  smoke-tested directly, but `docker build` itself was not run. Build it once
+  (`npm run docker:build`) and fix whatever turns up before relying on it.
+- **Verified on Linux with Node 22 and Postgres 16 only.** Typecheck, lint, unit tests, a
+  production build with no environment, and the five Playwright flows passed there. Not yet
+  run on macOS, or against the Postgres 18 that `docker-compose.yml` uses.
+- **`vercel.json` uses the `schedules` format copied from KFF-Portal.** It was not checked
+  against Vercel's documentation. MentorMyGames uses the older `crons` array.
+- **Spend caps** on Vercel and Neon are recommended above but what each platform offers was
+  not checked.
+- **The GitHub repo is not yet marked as a template repository.**
+
+Delete each item when it is resolved.
+
+## Not included, and where to port it from
+
+Left out to keep the template bare. Port from the source app when an app needs it.
+
+From KFF-Portal (`~/Projects/KFF-Portal`):
+
+- "View as" another member: `src/lib/session.ts`, `src/app/admin/members/view-as-actions.ts`
+- Profile completion gate: `requireMember` in `src/lib/session.ts`
+- Extra sign-in addresses per member: `member_emails`, `src/lib/members.ts`
+- Save feedback: `SaveButton`, the toast, `src/lib/use-save-action.ts`
+- "?" help toggletips: `src/app/_components/help.tsx`
+- UI conventions (links vs buttons, tokens, save feedback): `design.md`
+- Admin-editable switches: `app_settings`, `src/lib/settings.ts`
+- Once-only email with a log: `message_log`, `src/lib/messages.ts`, `src/lib/jobs.ts`
+- Copy production into the local database: `scripts/db-pull-prod.mjs`
+
+From MentorMyGames (`~/Projects/MentorMyGames`):
+
+- **Multi-tenancy:** accounts and memberships, `src/lib/tenant.ts`, and the query guard in
+  `src/db/tenant-guard.ts`. Not in this template at all. If an app will ever be
+  multi-tenant, add `account_id` scoping at the start; retrofitting it is the expensive path.
+- Dev login for headless and preview environments: `src/app/dev-login/`
+- The `ActionResult` convention for server actions: `src/lib/action-result.ts`
+- The batched-import rule (no per-row queries): `src/lib/assignment-import.server.ts`
+- Offline-tolerant writes from the browser: `src/lib/report-outbox.ts`
+
+## Maintaining the template
+
+- Refresh dependencies each time a new app is started from it; Next.js and Better Auth move fast.
+- When an app improves on something here, fold the improvement back.
+- Extract additions from a real app. Don't design them in the abstract.
+
 ## Departures
 
 Record them here: date, what changed, why.
