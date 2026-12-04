@@ -27,8 +27,10 @@ The architecture rules are in `CLAUDE.md`. The reasons are in `docs/DECISIONS.md
    - `docker-compose.yml`: volume name, and a free host port if 5440 is taken (then update
      `.env.example` and `e2e/env.ts`)
    - `src/app/globals.css`: brand colors
-   - `CLAUDE.md`: the project paragraph and the branch and deploy flow
-3. Follow Local development below.
+   - `CLAUDE.md`: the project paragraph
+3. Decide now whether the app is multi-tenant. If it is, add account scoping before the
+   first feature (`docs/DECISIONS.md` says where to port it from).
+4. Follow Local development below, then set up staging (Environments).
 
 ## Local development
 
@@ -54,17 +56,72 @@ npm run check        # types, lint, unit tests
 npm run test:e2e     # Playwright; first time: npx playwright install chromium
 ```
 
-## Deploying to Vercel with Neon
+## Environments
 
-1. Create the Vercel project from the repo. Add Neon from the Vercel Marketplace; it sets
-   `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
-2. Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the site's URL), `CRON_SECRET`,
-   `RESEND_API_KEY`, `EMAIL_FROM`, and the Google client if used.
-3. Deploy. `vercel-build` applies migrations, then builds.
-4. Create the first admin: run `npm run db:seed` once with the production `DATABASE_URL`.
-5. Set a spend cap on the Vercel project and on Neon.
+| Environment | Git branch | Database | Purpose |
+|---|---|---|---|
+| Local | any | Docker Postgres (`app_dev`, `app_test`) | Development and tests |
+| Staging | `staging` | its own database | Sandbox for user testing; safe to break |
+| Production | `production` | its own database | The live site |
+
+Work lands on `main`. Nothing deploys from `main`: a deploy is a push to one of the two
+environment branches.
+
+```sh
+npm run staging:deploy     # force-push the current commit to staging
+npm run prod:deploy        # force-push origin/main to production
+```
+
+Set staging up as soon as an app is worth showing to anyone, before a production launch.
+
+### One-time setup on Vercel with Neon
+
+1. Create the Vercel project from the repo. Make `production` the production branch, and
+   give the `staging` branch its own stable domain (Google sign-in needs a fixed redirect URL).
+2. Add Neon from the Vercel Marketplace. Use the main Neon branch for production and create
+   a `staging` child branch.
+3. Environment variables, scoped per environment:
+   - `DATABASE_URL` and `DATABASE_URL_UNPOOLED`: production's for Production, staging's for
+     the `staging` branch
+   - `BETTER_AUTH_URL`: each environment's own URL
+   - `BETTER_AUTH_SECRET`, `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, the Google client
+   - `DEV_EMAIL_OVERRIDE` on staging only: every staging email goes to this address
+4. Deploy. `vercel-build` applies that environment's migrations, then builds.
+5. Create the first admin: run `npm run db:seed` once against each database.
+6. Set a spend cap on the Vercel project and on Neon.
 
 `vercel.json` schedules the daily job; Vercel sends `CRON_SECRET` as the bearer token.
+
+### Copying production data down
+
+Staging drifts: test data piles up and it falls behind what real users have. To replace
+staging's data with production's:
+
+```sh
+npm run staging:refresh              # shows the source and target, changes nothing
+npm run staging:refresh -- --yes     # does it
+```
+
+To do the same for the local database:
+
+```sh
+npm run db:pull-prod
+```
+
+Both read the source from `.env.prod` and need Docker running (`npm run db:up`); the target
+comes from `.env.staging` or `.env.local`. Each file needs `DATABASE_URL_UNPOOLED` (or
+`DATABASE_URL`). Production is only read. Sessions and pending sign-in links are not
+copied and OAuth tokens are cleared, so everyone signs in again on the copy.
+
+- **Destructive to the target.** Everything in it is replaced, including test data and
+  migrations production doesn't have yet. Afterwards, `npm run staging:migrate` (or
+  `npm run db:migrate` locally) applies this checkout's migrations again.
+- **The copy contains real people's data.** Staging never sends them email, because
+  `isProduction()` is false there and all mail goes to `DEV_EMAIL_OVERRIDE`. Keep that
+  variable set on staging and treat staging's data with the same care as production's.
+- **Neon shortcut.** When staging is a Neon child branch of production,
+  `neonctl branches reset staging --project-id <id> --parent` does the same refresh
+  instantly, sessions included. The script is the portable version and works on any host.
 
 ## Deploying a container
 
@@ -94,7 +151,7 @@ src/lib/        queries, authorization, rules, email, jobs
 src/db/         schema and the connection
 drizzle/        SQL migrations
 e2e/            Playwright tests
-scripts/        seed
+scripts/        seed, copy production data down
 docs/           DECISIONS.md
 ```
 # app-template

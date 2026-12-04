@@ -95,6 +95,32 @@ Neither app uses Supabase.
 - On Vercel, `vercel-build` runs migrations and then builds. In a container, migrations
   are a separate release step, because an image build has no database.
 
+### 8. Environments: local, staging and production
+
+- Chosen: MentorMyGames' model. A `staging` branch and a `production` branch, each a
+  permanent deployment with its own database; work lands on `main`; a deploy is a force-push
+  to an environment branch (`staging:deploy`, `prod:deploy`). Staging goes up as soon as an
+  app is worth showing, as a sandbox for user testing, well before any launch.
+- Chosen: scripts to copy production data down to staging (`staging:refresh`) and to the
+  local database (`db:pull-prod`, from KFF-Portal). They use `pg_dump` and `pg_restore`, so
+  they work on any Postgres. Neon's branch reset is documented as a faster shortcut, but
+  nothing depends on it.
+- Chosen: local development uses Docker Postgres (KFF-Portal), not the staging database
+  (MentorMyGames). Tests can then wipe the database freely and work offline.
+- Changed from MentorMyGames: each environment applies its own migrations when it deploys
+  (`vercel-build`), instead of a GitHub workflow that migrates production. Schema and code
+  move together in both environments, and no database secret lives in GitHub.
+- Rejected: KFF-Portal's "`main` is production" flow. Fine for one small private app, but
+  it leaves nowhere to try a change against real data or to let users test.
+- Consequence: staging holds real data. The email redirect (decision 7) is what makes
+  that safe, so staging must never set `APP_ENV=production`.
+
+### 9. Multi-tenancy is decided per project
+
+- Not in the template. Whether an app is multi-tenant is decided when the project is
+  created; if it is, add account scoping before the first feature, porting from
+  MentorMyGames (see "Not included" below).
+
 ## Cost and exit notes
 
 - Set a spend cap on every Vercel and Neon project. A runaway bill from bots is a more
@@ -123,6 +149,11 @@ As of December 2026, when the template was first written:
   against Vercel's documentation. MentorMyGames uses the older `crons` array.
 - **Spend caps** on Vercel and Neon are recommended above but what each platform offers was
   not checked.
+- **The copy scripts' Docker path is untested.** `scripts/db-copy-prod.mjs` was tested on
+  Linux with `DB_COPY_HOST_TOOLS=1` against simulated production and staging databases,
+  not through `docker compose exec` and not against Neon.
+- **The Vercel and Neon setup steps in the README** follow how MentorMyGames is set up and
+  were not walked through on a fresh project.
 - **The GitHub repo is not yet marked as a template repository.**
 
 Delete each item when it is resolved.

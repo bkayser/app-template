@@ -1,7 +1,8 @@
 import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
 
-config({ path: ".env.local" });
+// ENV_FILE picks another environment, e.g. `npm run staging:migrate` reads .env.staging.
+config({ path: process.env.ENV_FILE || ".env.local" });
 
 export default defineConfig({
   schema: "./src/db/schema.ts",

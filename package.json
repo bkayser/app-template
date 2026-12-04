@@ -18,6 +18,11 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait && drizzle-kit migrate && tsx scripts/seed.ts",
+    "db:pull-prod": "node scripts/db-copy-prod.mjs local",
+    "staging:deploy": "git push -f origin HEAD:staging",
+    "staging:refresh": "node scripts/db-copy-prod.mjs staging",
+    "staging:migrate": "ENV_FILE=.env.staging drizzle-kit migrate",
+    "prod:deploy": "git fetch origin main && git push -f origin origin/main:production",
     "docker:build": "docker build -t app-template .",
     "prepare": "husky"
   },

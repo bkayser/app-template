@@ -14,8 +14,15 @@ below are in `docs/DECISIONS.md`; read it before proposing a change to the archi
 
 - Bill is the solo developer and maintainer. Treat him as a peer: be direct, push back on
   bad ideas, ask rather than guess.
-- NEW APP: state the branch and deploy flow here (e.g. "`main` is production; commit and
-  push straight to `main`; ask before pushing").
+- **Three environments.** Local (Docker Postgres), staging (the `staging` branch) and
+  production (the `production` branch). Work lands on `main`; nothing deploys from `main`.
+  - `npm run staging:deploy` force-pushes the current commit to `staging`.
+  - `npm run prod:deploy` force-pushes `origin/main` to `production`.
+  - Ask before any push and before either deploy.
+- Each environment applies its own migrations when it deploys (`vercel-build`).
+- Staging is a sandbox for user testing and holds copies of production data.
+  `npm run staging:refresh -- --yes` replaces staging's data with production's;
+  `npm run db:pull-prod` does the same for the local database. Production is only read.
 - Before any push, all of these must pass (the husky pre-push hook runs them):
   `npm run typecheck && npm run lint && npm test && npm run test:e2e`
 
@@ -63,10 +70,16 @@ Each rule has its reason, so you can judge cases the rule doesn't name. The ones
 | Seed the first admin (idempotent) | `npm run db:seed` |
 | Local DB up / down / wipe and rebuild | `npm run db:up`, `npm run db:down`, `npm run db:reset` |
 | Build the container | `npm run docker:build` |
+| Deploy to staging / production | `npm run staging:deploy`, `npm run prod:deploy` |
+| Copy production data to staging | `npm run staging:refresh -- --yes` (reads `.env.prod`, replaces the database in `.env.staging`) |
+| Apply this checkout's migrations to staging | `npm run staging:migrate` |
+| Copy production data to the local database | `npm run db:pull-prod` (reads `.env.prod`, replaces `app_dev`) |
 
 - Local Postgres runs in Docker (`docker-compose.yml`) on host port **5440**, user and
   password `app`/`app`, databases `app_dev` and `app_test`.
-- Never point local dev or tests at the production database.
+- Never point local dev or tests at the production or staging database.
+- `.env.prod` and `.env.staging` hold hosted database URLs for the copy scripts only. Never
+  copy them into a worktree, never load them into the app.
 
 ## Where things live
 
@@ -88,7 +101,10 @@ Each rule has its reason, so you can judge cases the rule doesn't name. The ones
   a session, or a sign-in email. The sign-in page never reveals who is on the list.
 - **Migrations are additive-first.** Never drop or rename a column in the same deploy that
   stops using it.
-- **Email outside production always goes to `DEV_EMAIL_OVERRIDE`** or the console.
+- **Email outside production always goes to `DEV_EMAIL_OVERRIDE`** or the console. Staging
+  holds real people's addresses, so this is what keeps staging from mailing them.
+- **Production is never written from a dev machine,** except by the seed script. The copy
+  scripts only read it.
 - **Forms using `useActionState`** use
   `<form action={formAction} onSubmit={keepFormOnSubmit(formAction)}>`
   (`src/lib/use-keep-form.ts`). React 19 otherwise resets the form after the action, wiping
