@@ -23,8 +23,12 @@ below are in `docs/DECISIONS.md`; read it before proposing a change to the archi
 - Staging is a sandbox for user testing and holds copies of production data.
   `npm run staging:refresh -- --yes` replaces staging's data with production's;
   `npm run db:pull-prod` does the same for the local database. Production is only read.
-- Before any push, all of these must pass (the husky pre-push hook runs them):
-  `npm run typecheck && npm run lint && npm test && npm run test:e2e`
+- **Every `git push` runs the pre-push hook** (`.husky/pre-push`):
+  `npm run typecheck && npm run lint && npm test && npm run test:e2e`.
+  The last step is the full Playwright suite, so the Docker Postgres must be up
+  (`npm run db:up`). The deploy shortcuts are pushes, so the hook guards them too. It is the
+  only place Playwright runs automatically; CI does not run it. Never bypass it with
+  `--no-verify` unless Bill says to. Details: README → The pre-push hook.
 
 ## Architecture rules
 
@@ -93,6 +97,12 @@ Each rule has its reason, so you can judge cases the rule doesn't name. The ones
 - `src/lib/email.ts` — the only sender. `src/lib/jobs.ts` — scheduled work.
 - `src/app/admin/actions.ts` — the model server action: authorize, call `src/lib`, revalidate,
   return a state the form renders.
+- `src/components/ui/` — shadcn/ui components (style `base-nova`, on Base UI;
+  `components.json`). Build pages from these, and add new ones with
+  `npx shadcn@latest add <name>` rather than hand-rolling controls. Colors come from the
+  theme tokens in `src/app/globals.css` (`bg-primary`, `text-muted-foreground`,
+  `border-border`), not raw Tailwind hues. `Select` and `Combobox` take a `name` and submit
+  with the form like native controls.
 - `e2e/` — Playwright flows; `e2e/helpers.ts` signs in through the real emailed-link flow.
 
 ## Invariants — do not break

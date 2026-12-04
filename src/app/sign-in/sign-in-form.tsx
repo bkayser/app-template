@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
 export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
@@ -11,17 +14,17 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
     <div className="space-y-6">
       {googleEnabled && (
         <>
-          <button
-            type="button"
-            className="btn w-full"
+          <Button
+            className="w-full"
+            size="lg"
             onClick={() => authClient.signIn.social({ provider: "google", callbackURL: "/", errorCallbackURL: "/sign-in" })}
           >
             Continue with Google
-          </button>
-          <div className="flex items-center gap-3 text-xs text-slate-500">
-            <div className="h-px flex-1 bg-slate-200" />
+          </Button>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <div className="h-px flex-1 bg-border" />
             or, if your address isn&apos;t a Google account
-            <div className="h-px flex-1 bg-slate-200" />
+            <div className="h-px flex-1 bg-border" />
           </div>
         </>
       )}
@@ -40,14 +43,14 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
             setState(error ? "error" : "sent");
           }}
         >
-          <label className="label" htmlFor="email">
-            Email me a sign-in link
-          </label>
-          <input id="email" type="email" required autoComplete="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button type="submit" className={`${googleEnabled ? "btn-secondary" : "btn"} w-full`} disabled={state === "sending"}>
+          <div>
+            <Label htmlFor="email">Email me a sign-in link</Label>
+            <Input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <Button type="submit" size="lg" variant={googleEnabled ? "outline" : "default"} className="w-full" disabled={state === "sending"}>
             {state === "sending" ? "Sending…" : "Send link"}
-          </button>
-          {state === "error" && <p className="text-sm text-red-700">Something went wrong. Try again in a minute.</p>}
+          </Button>
+          {state === "error" && <p className="text-sm text-destructive">Something went wrong. Try again in a minute.</p>}
         </form>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { APP_NAME } from "@/lib/app";
 import { googleEnabled } from "@/lib/auth";
 import { getCurrentMember } from "@/lib/session";
@@ -17,15 +18,17 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const message = typeof error === "string" ? (ERRORS[error] ?? ERRORS.default) : null;
 
   return (
-    <div className="mx-auto max-w-md">
-      <div className="card space-y-6">
-        <div>
-          <h1 className="text-xl font-semibold">Sign in to {APP_NAME}</h1>
-          <p className="mt-1 text-sm text-slate-600">Invitation only. Use the email address you were invited at.</p>
-        </div>
+    <Card className="mx-auto max-w-md">
+      <CardHeader>
+        <CardTitle className="text-xl">
+          <h1>Sign in to {APP_NAME}</h1>
+        </CardTitle>
+        <CardDescription>Invitation only. Use the email address you were invited at.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
         {message && <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">{message}</p>}
         <SignInForm googleEnabled={googleEnabled} />
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

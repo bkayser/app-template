@@ -15,23 +15,23 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const member = await getCurrentMember();
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="flex min-h-full flex-col font-sans">
-        <header className="bg-brand text-white">
+      <body className="flex min-h-full flex-col">
+        <header className="border-b bg-card">
           <div className="mx-auto flex w-full max-w-5xl items-center gap-6 px-4 py-3 md:px-8">
             <Link href="/" className="font-semibold">
               {APP_NAME}
             </Link>
             {member && (
-              <nav aria-label="Main" className="flex flex-1 items-center gap-4 text-sm text-slate-300">
-                <Link href="/" className="hover:text-white">
+              <nav aria-label="Main" className="flex flex-1 items-center gap-4 text-sm text-muted-foreground">
+                <Link href="/" className="hover:text-foreground">
                   Home
                 </Link>
                 {member.role === "admin" && (
-                  <Link href="/admin" className="hover:text-white">
+                  <Link href="/admin" className="hover:text-foreground">
                     Admin
                   </Link>
                 )}
-                <span className="ml-auto truncate text-slate-400">{member.name}</span>
+                <span className="ml-auto truncate">{member.name}</span>
                 <SignOutButton />
               </nav>
             )}

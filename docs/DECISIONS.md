@@ -115,11 +115,39 @@ Neither app uses Supabase.
 - Consequence: staging holds real data. The email redirect (decision 7) is what makes
   that safe, so staging must never set `APP_ENV=production`.
 
+### 8a. No sign-in email on staging
+
+- Chosen: staging redirects every email, sign-in links included. Nothing on staging is
+  ever delivered to a real member's address.
+- Consequence: testers on staging sign in with Google, or an admin passes on the link that
+  arrives at `DEV_EMAIL_OVERRIDE`. Rejected: exempting sign-in links on staging.
+
 ### 9. Multi-tenancy is decided per project
 
 - Not in the template. Whether an app is multi-tenant is decided when the project is
   created; if it is, add account scoping before the first feature, porting from
   MentorMyGames (see "Not included" below).
+
+### 10. UI: shadcn/ui
+
+- Chosen: shadcn/ui, style `base-nova` on Base UI, as in MentorMyGames. Most apps need
+  rich controls (tables, comboboxes, menus, dialogs), and shadcn gives accessible ones as
+  source in the repo, with no runtime UI library to be locked into.
+- Rejected: KFF-Portal's hand-written component classes (`.btn`, `.input`, `.card`). Fine
+  for forms and lists, but every richer control would have to be built.
+- The starter set came from MentorMyGames; see README → UI for which files are stock,
+  which are MentorMyGames' simplified wrappers, and which were written by hand.
+- KFF-Portal's `design.md` conventions (links go somewhere, buttons do something, save
+  feedback, help text) still apply and are worth porting as an app grows.
+
+### 11. Guardrails
+
+- Kept: the lint rule that bans database access from `src/app` (stricter than KFF-Portal).
+- Kept: Playwright in the pre-push hook, as in KFF-Portal. It runs on every push,
+  including the deploy shortcuts, and is the only automatic run of the end-to-end tests.
+  CI is the fallback for everything else: typecheck, lint, unit tests, and the Docker build.
+- Not chosen: Playwright in CI. It would need a Postgres service and browser install on
+  every run; add it when more than one person pushes.
 
 ## Cost and exit notes
 
@@ -140,8 +168,11 @@ fights all of those, and the request/response shape this template assumes doesn'
 As of December 2026, when the template was first written:
 
 - **The Docker image has never been built.** The standalone server it ships was run and
-  smoke-tested directly, but `docker build` itself was not run. Build it once
-  (`npm run docker:build`) and fix whatever turns up before relying on it.
+  smoke-tested directly, but `docker build` itself was not run. Bill will run
+  `npm run docker:build` in a Claude Code session; fix whatever turns up before relying on it.
+- **The shadcn CLI has not been run in this repo.** `components.json` matches
+  MentorMyGames', but `npx shadcn@latest add` was not tried here, and `input`, `label` and
+  `card` are hand-written stand-ins (README → UI).
 - **Verified on Linux with Node 22 and Postgres 16 only.** Typecheck, lint, unit tests, a
   production build with no environment, and the five Playwright flows passed there. Not yet
   run on macOS, or against the Postgres 18 that `docker-compose.yml` uses.

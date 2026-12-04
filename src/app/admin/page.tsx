@@ -1,3 +1,7 @@
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { listMembers } from "@/lib/members";
 import { requireAdmin } from "@/lib/session";
 import { setStatus } from "./actions";
@@ -11,45 +15,57 @@ export default async function AdminPage() {
     <>
       <h1 className="text-2xl font-semibold">Members</h1>
 
-      <section className="card overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-line text-slate-500">
-            <tr>
-              <th className="py-2 pr-4 font-medium">Name</th>
-              <th className="py-2 pr-4 font-medium">Email</th>
-              <th className="py-2 pr-4 font-medium">Role</th>
-              <th className="py-2 pr-4 font-medium">Status</th>
-              <th className="py-2 font-medium">
-                <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {members.map((m) => (
-              <tr key={m.id} className="border-b border-line last:border-0">
-                <td className="py-2 pr-4">{m.name}</td>
-                <td className="py-2 pr-4">{m.email}</td>
-                <td className="py-2 pr-4">{m.role}</td>
-                <td className="py-2 pr-4">{m.status}</td>
-                <td className="py-2 text-right">
-                  {m.id !== me.id && (
-                    <form action={setStatus.bind(null, m.id, m.status === "removed" ? "active" : "removed")}>
-                      <button type="submit" className="btn-secondary btn-sm">
-                        {m.status === "removed" ? "Restore" : "Remove"}
-                      </button>
-                    </form>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <Card>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {members.map((m) => (
+                <TableRow key={m.id}>
+                  <TableCell className="font-medium">{m.name}</TableCell>
+                  <TableCell>{m.email}</TableCell>
+                  <TableCell>
+                    <Badge variant={m.role === "admin" ? "default" : "secondary"}>{m.role}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={m.status === "removed" ? "destructive" : "outline"}>{m.status}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {m.id !== me.id && (
+                      <form action={setStatus.bind(null, m.id, m.status === "removed" ? "active" : "removed")}>
+                        <Button type="submit" variant="outline" size="sm">
+                          {m.status === "removed" ? "Restore" : "Remove"}
+                        </Button>
+                      </form>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
-      <section className="card space-y-4">
-        <h2 className="font-semibold">Add a member</h2>
-        <AddMemberForm />
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Add a member</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <AddMemberForm />
+        </CardContent>
+      </Card>
     </>
   );
 }

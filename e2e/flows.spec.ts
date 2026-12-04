@@ -48,10 +48,14 @@ test("an admin adds a member, with validation and an audit row", async ({ page }
   await expect(page.getByLabel("Name")).toHaveValue("Nia New");
 
   await page.getByLabel("Email").fill("nia@example.com");
+  // The role picker is a shadcn/ui Select, not a native <select>; it must still submit with the form.
+  await page.getByRole("combobox", { name: "Role" }).click();
+  await page.getByRole("option", { name: "Admin" }).click();
   await page.getByRole("button", { name: "Add member" }).click();
   await expect(page.getByText("Added. They can sign in now.")).toBeVisible();
   await expect(page.getByRole("cell", { name: "nia@example.com" })).toBeVisible();
   expect(await sql(`select action from audit_log where entity = 'member'`)).toEqual([{ action: "create" }]);
+  expect(await sql(`select role from members where email = 'nia@example.com'`)).toEqual([{ role: "admin" }]);
 });
 
 test("a removed member is signed out at once and can't sign back in", async ({ page, browser }) => {

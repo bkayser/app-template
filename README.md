@@ -1,7 +1,7 @@
 # App template
 
 A bare-bones starting point for small CRUD web apps: Next.js 16 (App Router, server
-components and server actions), Postgres through `pg` and Drizzle, Better Auth with an
+components and server actions), shadcn/ui, Postgres through `pg` and Drizzle, Better Auth with an
 invite-only member list and two roles, scheduled jobs, and tests. It deploys to Vercel with
 Neon on the free tiers, and runs unchanged as a Docker container anywhere else.
 
@@ -13,8 +13,9 @@ The architecture rules are in `CLAUDE.md`. The reasons are in `docs/DECISIONS.md
   member list can sign in.
 - Two roles, `member` and `admin`. `/admin` lists members and adds, removes and restores them.
 - An audit log, a health check (`/api/health`), and a daily job (`/api/jobs/daily`).
+- shadcn/ui components, with a table, select and combobox to start from.
 - Unit tests (Vitest), end-to-end tests (Playwright) against a throwaway local database,
-  and a pre-push hook that runs everything.
+  and a pre-push hook that runs all of them before every push.
 - A Dockerfile and a CI job that builds it.
 
 ## Start a new app from it
@@ -26,7 +27,7 @@ The architecture rules are in `CLAUDE.md`. The reasons are in `docs/DECISIONS.md
    - `src/lib/app.ts`: `APP_NAME`
    - `docker-compose.yml`: volume name, and a free host port if 5440 is taken (then update
      `.env.example` and `e2e/env.ts`)
-   - `src/app/globals.css`: brand colors
+   - `src/app/globals.css`: `--primary` and `--ring` (the brand color)
    - `CLAUDE.md`: the project paragraph
 3. Decide now whether the app is multi-tenant. If it is, add account scoping before the
    first feature (`docs/DECISIONS.md` says where to port it from).
@@ -55,6 +56,50 @@ Tests:
 npm run check        # types, lint, unit tests
 npm run test:e2e     # Playwright; first time: npx playwright install chromium
 ```
+
+## The pre-push hook: Playwright runs on every push
+
+`git push` runs `.husky/pre-push` first:
+
+```sh
+npm run typecheck && npm run lint && npm test && npm run test:e2e
+```
+
+If any step fails, the push is cancelled. The last step is the full Playwright suite.
+
+- **It covers deploys too.** `npm run staging:deploy` and `npm run prod:deploy` are pushes,
+  so nothing reaches staging or production without the end-to-end tests passing.
+- **This is the only place Playwright runs automatically.** CI runs typecheck, lint, unit
+  tests and the Docker build, not the end-to-end tests.
+- **What it needs:** the local database up (`npm run db:up`), Playwright's browser installed
+  once (`npx playwright install chromium`), and port 3100 free. The tests rebuild the
+  `app_test` database each run and never touch `app_dev`.
+- **How it gets installed:** `npm install` runs the `prepare` script, which points git at
+  `.husky/`. A fresh clone has no hook until `npm install` has run.
+- **How long:** about half a minute for the template's five flows. It grows with the suite.
+- **To skip it once:** `git push --no-verify` (or `HUSKY=0 git push`). Say why in the
+  commit or to whoever reviews it.
+- **To change what runs:** edit `.husky/pre-push`.
+- **To run the same checks by hand:** `npm run check && npm run test:e2e`.
+
+## UI: shadcn/ui
+
+Components live in `src/components/ui` and are yours to edit; shadcn/ui copies source into
+the repo rather than installing a library. The style is `base-nova` (built on Base UI),
+configured in `components.json`. The theme is CSS variables in `src/app/globals.css`.
+
+Included: `button`, `input`, `label`, `card`, `table`, `badge`, `select`, `combobox`,
+`dropdown-menu`, `sheet`. Add more with the CLI:
+
+```sh
+npx shadcn@latest add dialog tabs checkbox
+```
+
+`select` and `combobox` are the simplified wrappers from MentorMyGames
+(`<Select name=... value=...>` with `<SelectItem>` children), not the stock multi-part
+shadcn versions. `input`, `label` and `card` were written by hand in the same style because
+the shadcn registry couldn't be reached when the template was made; to swap in the official
+ones, run `npx shadcn@latest add input label card --overwrite`.
 
 ## Environments
 
@@ -147,6 +192,7 @@ Cloud Scheduler for the job.
 
 ```
 src/app/        pages, layouts, route handlers, server actions (no database access)
+src/components/ui/   shadcn/ui components
 src/lib/        queries, authorization, rules, email, jobs
 src/db/         schema and the connection
 drizzle/        SQL migrations

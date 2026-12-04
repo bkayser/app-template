@@ -1,3 +1,4 @@
+import { Card, CardContent } from "@/components/ui/card";
 import { requireMember } from "@/lib/session";
 
 export default async function HomePage() {
@@ -5,11 +6,13 @@ export default async function HomePage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Hello, {me.name}</h1>
-      <section className="card">
-        <p className="text-sm text-slate-600">
-          You are signed in as <strong>{me.email}</strong> ({me.role}). Replace this page with the app.
-        </p>
-      </section>
+      <Card>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
+            You are signed in as <strong className="text-foreground">{me.email}</strong> ({me.role}). Replace this page with the app.
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }
