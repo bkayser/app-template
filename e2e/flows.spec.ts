@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { CONTACT_EMAIL } from "../src/lib/app";
 import { ADMIN, MEMBER } from "./env";
 import { latestToken, signIn, sql } from "./helpers";
 
@@ -8,6 +9,17 @@ test.describe.configure({ mode: "serial" });
 test("signed-out visitors are sent to sign-in", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/sign-in/);
+});
+
+test("the markdown pages are public, and linked from the footer", async ({ page }) => {
+  for (const [name, path] of [["About", "/about"], ["Privacy Policy", "/privacy"], ["Terms of Use", "/terms"]] as const) {
+    await page.goto("/sign-in");
+    await page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+    // Comes from src/mdx-components.tsx, so this also shows the markdown was compiled with it.
+    await expect(page.getByRole("main").getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`);
+  }
 });
 
 test("an address that isn't a member gets no account", async ({ page }) => {

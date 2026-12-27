@@ -38,6 +38,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+        <footer className="border-t">
+          <nav aria-label="Footer" className="mx-auto flex w-full max-w-5xl gap-4 px-4 py-4 text-sm text-muted-foreground md:px-8">
+            <Link href="/about" className="hover:text-foreground">
+              About
+            </Link>
+            <Link href="/privacy" className="hover:text-foreground">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-foreground">
+              Terms of Use
+            </Link>
+          </nav>
+        </footer>
       </body>
     </html>
   );

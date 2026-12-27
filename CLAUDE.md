@@ -103,6 +103,11 @@ Each rule has its reason, so you can judge cases the rule doesn't name. The ones
   theme tokens in `src/app/globals.css` (`bg-primary`, `text-muted-foreground`,
   `border-border`), not raw Tailwind hues. `Select` and `Combobox` take a `name` and submit
   with the form like native controls.
+- `src/content/*.mdx` — the text of static pages, in markdown. A page in `src/app` imports the
+  file and wraps it in `<Prose>` (`src/components/prose.tsx`). Write static text here, not as
+  JSX. How to add one: README → Static pages in markdown.
+- `src/app/about/`, `src/app/privacy/`, `src/app/terms/` — public pages, no `requireMember()`.
+  Their text is a placeholder until the app's owner supplies or approves the wording.
 - `e2e/` — Playwright flows; `e2e/helpers.ts` signs in through the real emailed-link flow.
 
 ## Invariants — do not break
