@@ -140,6 +140,15 @@ Neither app uses Supabase.
 - KFF-Portal's `design.md` conventions (links go somewhere, buttons do something, save
   feedback, help text) still apply and are worth porting as an app grows.
 
+### 10a. Static pages: markdown, compiled by `@next/mdx`
+
+- Chosen: the text of pages such as terms, privacy and About lives in `src/content/*.mdx`, and
+  a page in `src/app` imports it. Files get editor preview and clean diffs, and compile at
+  build time. Built first in osaa-soccer (December 2026).
+- Rejected: JSX, which is hard to read and edit as prose.
+- Rejected: a template string passed to a markdown renderer. It needs backticks escaped, gets
+  no preview, and parses at runtime.
+
 ### 11. Guardrails
 
 - Kept: the lint rule that bans database access from `src/app` (stricter than KFF-Portal).

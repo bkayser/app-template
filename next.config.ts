@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -16,4 +17,8 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Compiles the markdown pages in src/content. Turbopack takes plugins by name, not as imports.
+// remark-smartypants turns the straight quotes typed in the source into curly ones.
+const withMDX = createMDX({ options: { remarkPlugins: ["remark-smartypants"] } });
+
+export default withMDX(nextConfig);

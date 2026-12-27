@@ -12,6 +12,8 @@ The architecture rules are in `CLAUDE.md`. The reasons are in `docs/DECISIONS.md
 - Sign-in by emailed link, plus Google when a client is configured. Only addresses on the
   member list can sign in.
 - Two roles, `member` and `admin`. `/admin` lists members and adds, removes and restores them.
+- Public `/about`, `/privacy` and `/terms` pages, written in markdown (`src/content`), with
+  placeholder text.
 - An audit log, a health check (`/api/health`), and a daily job (`/api/jobs/daily`).
 - shadcn/ui components, with a table, select and combobox to start from.
 - Unit tests (Vitest), end-to-end tests (Playwright) against a throwaway local database,
@@ -24,7 +26,9 @@ The architecture rules are in `CLAUDE.md`. The reasons are in `docs/DECISIONS.md
    Don't copy `node_modules`, `.next` or `.env.local`.
 2. Search for `NEW APP` and for `app-template`, and replace:
    - `package.json` name and the `docker:build` tag
-   - `src/lib/app.ts`: `APP_NAME`
+   - `src/lib/app.ts`: `APP_NAME`, `OPERATOR` and `CONTACT_EMAIL`
+   - `src/content/*.mdx`: the placeholder text of the public pages, before anyone outside uses
+     the app
    - `docker-compose.yml`: volume name, and a free host port if 5440 is taken (then update
      `.env.example` and `e2e/env.ts`)
    - `src/app/globals.css`: `--primary` and `--ring` (the brand color)
@@ -76,7 +80,7 @@ If any step fails, the push is cancelled. The last step is the full Playwright s
   `app_test` database each run and never touch `app_dev`.
 - **How it gets installed:** `npm install` runs the `prepare` script, which points git at
   `.husky/`. A fresh clone has no hook until `npm install` has run.
-- **How long:** about half a minute for the template's five flows. It grows with the suite.
+- **How long:** about half a minute for the template's six flows. It grows with the suite.
 - **To skip it once:** `git push --no-verify` (or `HUSKY=0 git push`). Say why in the
   commit or to whoever reviews it.
 - **To change what runs:** edit `.husky/pre-push`.
@@ -100,6 +104,35 @@ npx shadcn@latest add dialog tabs checkbox
 shadcn versions. `input`, `label` and `card` were written by hand in the same style because
 the shadcn registry couldn't be reached when the template was made; to swap in the official
 ones, run `npx shadcn@latest add input label card --overwrite`.
+
+## Static pages in markdown
+
+The text of a static page is a markdown file in `src/content`; `about.mdx`, `privacy.mdx` and
+`terms.mdx` are there now. To add one, say Help, write `src/content/help.mdx`, starting with its
+`# Help` heading, and add `src/app/help/page.tsx`:
+
+```tsx
+import { Prose } from "@/components/prose";
+import Help from "@/content/help.mdx";
+
+export default function HelpPage() {
+  return <Prose><Help /></Prose>;
+}
+```
+
+A page for members only starts with `await requireMember()`, like any other page. The footer
+links are in `src/app/layout.tsx`.
+
+- The files compile at build time, so a mistake in one fails the build, and nothing parses
+  markdown at runtime.
+- They are MDX: markdown that can also hold components and values. `{APP_NAME}` prints an
+  imported constant, and `<ContactEmail />` needs no import because `src/mdx-components.tsx`
+  provides it to every file. To show a literal `{` or `<`, write `\{` or `\<`. Comments are
+  `{/* ... */}`.
+- Type plain straight quotes; they come out curly.
+- Typography is in `src/components/prose.tsx`. The paragraph right after the title is shown
+  muted, for a date or subtitle.
+- Tables need the `remark-gfm` plugin, which isn't installed. Add it by name in `next.config.ts`.
 
 ## Environments
 
@@ -193,6 +226,7 @@ Cloud Scheduler for the job.
 ```
 src/app/        pages, layouts, route handlers, server actions (no database access)
 src/components/ui/   shadcn/ui components
+src/content/    text of the static pages, in markdown
 src/lib/        queries, authorization, rules, email, jobs
 src/db/         schema and the connection
 drizzle/        SQL migrations
