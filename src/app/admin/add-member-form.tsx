@@ -37,7 +37,7 @@ export function AddMemberForm() {
       </div>
       <div>
         <Label id="role-label">Role</Label>
-        <Select name="role" value={role} onValueChange={(v) => setRole(v ?? "member")} className="h-8 w-full" ariaLabelledBy="role-label">
+        <Select name="role" value={role} onValueChange={(v) => setRole(v ?? "member")} className="h-9 w-full" ariaLabelledBy="role-label">
           <SelectItem value="member">Member</SelectItem>
           <SelectItem value="admin">Admin</SelectItem>
         </Select>
@@ -46,7 +46,7 @@ export function AddMemberForm() {
         <Button type="submit" disabled={pending}>
           {pending ? "Adding…" : "Add member"}
         </Button>
-        {state.ok && <p className="text-sm text-green-800">Added. They can sign in now.</p>}
+        {state.ok && <p className="text-sm text-success-foreground">Added. They can sign in now.</p>}
         {err.form && <p className="text-sm text-destructive">{err.form}</p>}
       </div>
     </form>

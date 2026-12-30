@@ -6,6 +6,14 @@ export const OPERATOR = "Example Operator";
 export const CONTACT_EMAIL = "contact@example.com";
 
 /**
+ * NEW APP: the look. Each theme is a file of CSS variables in src/app/themes; the components
+ * are the same for all three. See docs/DESIGN.md.
+ */
+export const THEMES = ["drafting", "kraft", "blueprint"] as const;
+export type Theme = (typeof THEMES)[number];
+export const APP_THEME: Theme = "drafting";
+
+/**
  * True only on the production deployment. APP_ENV is the portable switch (set it on Cloud Run
  * or any container host); VERCEL_ENV is honored so Vercel needs no extra variable.
  * Never use NODE_ENV for this: it is "production" in every built deployment, staging included.

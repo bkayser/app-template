@@ -100,9 +100,16 @@ Each rule has its reason, so you can judge cases the rule doesn't name. The ones
 - `src/components/ui/` — shadcn/ui components (style `base-nova`, on Base UI;
   `components.json`). Build pages from these, and add new ones with
   `npx shadcn@latest add <name>` rather than hand-rolling controls. Colors come from the
-  theme tokens in `src/app/globals.css` (`bg-primary`, `text-muted-foreground`,
-  `border-border`), not raw Tailwind hues. `Select` and `Combobox` take a `name` and submit
+  theme tokens (`bg-primary`, `text-muted-foreground`, `border-input`), not raw Tailwind
+  hues. `Select` and `Combobox` take a `name` and submit
   with the form like native controls.
+- **Design system** (`docs/DESIGN.md`; read it before any UI work; live at `/styleguide`).
+  Theme = one file of CSS variables in `src/app/themes/`, chosen by `APP_THEME` in
+  `src/lib/app.ts`; token mapping, fonts and shadows in `src/app/globals.css`. Every page
+  puts its content in a `<Window>` (`src/components/window.tsx`: `WindowBar`, `WindowTabs`,
+  `WindowBody`) with a `<PageHeader>`; the frame is `src/components/app-shell.tsx` and the
+  sidebar is `src/config/nav.ts`. Also `stat.tsx` (`Stat`, `Meter`) and `empty-state.tsx`.
+  A new look is a new theme file, never a component edit. Numbers get the `num` class.
 - `src/content/*.mdx` — the text of static pages, in markdown. A page in `src/app` imports the
   file and wraps it in `<Prose>` (`src/components/prose.tsx`). Write static text here, not as
   JSX. How to add one: README → Static pages in markdown.
