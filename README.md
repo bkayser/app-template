@@ -90,7 +90,8 @@ If any step fails, the push is cancelled. The last step is the full Playwright s
 
 Components live in `src/components/ui` and are yours to edit; shadcn/ui copies source into
 the repo rather than installing a library. The style is `base-nova` (built on Base UI),
-configured in `components.json`. The theme is CSS variables in `src/app/globals.css`.
+configured in `components.json`. They are restyled for the template's design system; see
+the next section.
 
 Included: `button`, `input`, `label`, `card`, `table`, `badge`, `select`, `combobox`,
 `dropdown-menu`, `sheet`. Add more with the CLI:
@@ -104,6 +105,19 @@ npx shadcn@latest add dialog tabs checkbox
 shadcn versions. `input`, `label` and `card` were written by hand in the same style because
 the shadcn registry couldn't be reached when the template was made; to swap in the official
 ones, run `npx shadcn@latest add input label card --overwrite`.
+
+## Design system
+
+The look is "Workbench": a dotted desk with framed white windows on it, IBM Plex type and
+pressable controls. `docs/DESIGN.md` has the rules and reasons; `/styleguide` (admins only)
+shows every part live.
+
+- Pick the theme with `APP_THEME` in `src/lib/app.ts`: `drafting` (default), `kraft` or
+  `blueprint`. A theme is one file of CSS variables in `src/app/themes/`.
+- Every page puts its content in a `<Window>` (`src/components/window.tsx`). The sidebar
+  comes from `src/config/nav.ts`.
+- After `npx shadcn@latest add <name>`, check the new component on `/styleguide`: stock
+  shadcn components pick up the colors and radius but not the pressable edges.
 
 ## Static pages in markdown
 
@@ -226,12 +240,15 @@ Cloud Scheduler for the job.
 ```
 src/app/        pages, layouts, route handlers, server actions (no database access)
 src/components/ui/   shadcn/ui components
+src/components/ design system parts: app shell, window, page header, stat
+src/app/themes/ one CSS file per theme
+src/config/     the sidebar
 src/content/    text of the static pages, in markdown
 src/lib/        queries, authorization, rules, email, jobs
 src/db/         schema and the connection
 drizzle/        SQL migrations
 e2e/            Playwright tests
 scripts/        seed, copy production data down
-docs/           DECISIONS.md
+docs/           DECISIONS.md, DESIGN.md
 ```
 # app-template

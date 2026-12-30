@@ -30,7 +30,7 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
       )}
 
       {state === "sent" ? (
-        <p className="rounded-md bg-green-50 p-3 text-sm text-green-900">
+        <p className="rounded-md bg-success p-3 text-sm text-success-foreground">
           If <strong>{email}</strong> is on the member list, a sign-in link is on its way. It expires in 15 minutes.
         </p>
       ) : (

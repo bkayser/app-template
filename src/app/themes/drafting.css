@@ -1,0 +1,55 @@
+/*
+ * Drafting table: the default theme. Navy ink on a cool dotted desk, white windows,
+ * a navy pressable primary button. Highest contrast of the three.
+ */
+:root,
+[data-theme="drafting"] {
+  --desk: #e2e6ee;
+  --desk-dot: rgb(17 26 74 / 0.11);
+  --desk-foreground: #161f4d;
+  --desk-ring: #1e4199;
+  --brand-mark: #2f9c78;
+  --brand-mark-edge: #1c6b52;
+
+  --background: #ffffff;
+  --foreground: #111a4a;
+  --card: #ffffff;
+  --card-foreground: #111a4a;
+  --popover: #ffffff;
+  --popover-foreground: #111a4a;
+
+  --primary: #1a2560;
+  --primary-foreground: #ffffff;
+  --primary-edge: #050a2a;
+  --secondary: #e9ecf5;
+  --secondary-foreground: #111a4a;
+  --muted: #e9ecf5;
+  --muted-foreground: #4c556f;
+  --accent: #e9ecf5;
+  --accent-foreground: #111a4a;
+
+  --border: #e3e6ee;
+  --input: #c4cad9;
+  --ring: #1e4199;
+
+  --edge: #3a4472;
+  --edge-soft: #6b7499;
+  --drop: rgb(17 26 74 / 0.3);
+  --window-bar: linear-gradient(180deg, #f7f8fb, #e8ebf3);
+  --window-strip: #eef0f6;
+  --control-edge: #aab1c4;
+  --control-edge-soft: #cfd4e1;
+
+  --table-head: #f5f6fa;
+  --selected: #eaf0ff;
+
+  --success: #dcf3ec;
+  --success-foreground: #0f6656;
+  --info: #e4ebfb;
+  --info-foreground: #1e4199;
+  --warning: #fff1dc;
+  --warning-foreground: #8a3a06;
+  --warning-edge: #e09a3a;
+  --destructive: #a3200f;
+  --destructive-soft: #fde6db;
+}

@@ -140,6 +140,15 @@ Neither app uses Supabase.
 - KFF-Portal's `design.md` conventions (links go somewhere, buttons do something, save
   feedback, help text) still apply and are worth porting as an app grows.
 
+### 10b. Design system: Workbench, as theme files over shadcn/ui
+
+One look for the family of apps, described in `docs/DESIGN.md`. The components read CSS
+variables only, and a theme is one file of those variables (`src/app/themes/`), so a new
+app picks `drafting`, `kraft` or `blueprint` with one constant and a rebrand is a copied
+file. Fonts (IBM Plex) come from npm packages rather than `next/font/google`, so the
+Docker build needs no network (rule 6). No dark mode: windows are white in every theme.
+The NCEF design system stays separate.
+
 ### 10a. Static pages: markdown, compiled by `@next/mdx`
 
 - Chosen: the text of pages such as terms, privacy and About lives in `src/content/*.mdx`, and

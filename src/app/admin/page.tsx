@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Window, WindowBar, WindowBody } from "@/components/window";
 import { listMembers } from "@/lib/members";
 import { requireAdmin } from "@/lib/session";
 import { setStatus } from "./actions";
@@ -12,11 +13,10 @@ export default async function AdminPage() {
   const members = await listMembers();
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold">Members</h1>
-
-      <Card>
-        <CardContent>
+    <Window>
+      <WindowBar title="Admin" meta={`${members.length} ${members.length === 1 ? "member" : "members"}`} />
+      <WindowBody>
+        <PageHeader title="Members" />
           <Table>
             <TableHeader>
               <TableRow>
@@ -35,10 +35,10 @@ export default async function AdminPage() {
                   <TableCell className="font-medium">{m.name}</TableCell>
                   <TableCell>{m.email}</TableCell>
                   <TableCell>
-                    <Badge variant={m.role === "admin" ? "default" : "secondary"}>{m.role}</Badge>
+                    <Badge variant={m.role === "admin" ? "info" : "secondary"}>{m.role}</Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={m.status === "removed" ? "destructive" : "outline"}>{m.status}</Badge>
+                    <Badge variant={m.status === "removed" ? "destructive" : m.status === "active" ? "success" : "outline"}>{m.status}</Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     {m.id !== me.id && (
@@ -53,19 +53,13 @@ export default async function AdminPage() {
               ))}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>Add a member</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+        <section aria-labelledby="add-member" className="rounded-lg border border-input p-4 shadow-well">
+          <h2 id="add-member" className="mb-3 font-semibold">
+            Add a member
+          </h2>
           <AddMemberForm />
-        </CardContent>
-      </Card>
-    </>
+        </section>
+      </WindowBody>
+    </Window>
   );
 }

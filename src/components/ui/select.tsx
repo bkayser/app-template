@@ -6,13 +6,13 @@ import { ChevronDown, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const triggerCls =
-  "rounded border border-input bg-background px-2.5 py-1.5 text-sm " +
+  "rounded-lg border border-control-edge bg-card px-3 py-1.5 text-sm shadow-press " +
   " flex items-center justify-between gap-2 text-left outline-none" +
   " focus-visible:ring-2 focus-visible:ring-ring/50" +
   " disabled:pointer-events-none disabled:opacity-50";
 
 const popupCls =
-  "min-w-[var(--anchor-width)] overflow-auto rounded border border-border bg-popover py-1 shadow-md" +
+  "min-w-[var(--anchor-width)] overflow-auto rounded-lg border border-edge bg-popover py-1 text-popover-foreground shadow-window" +
   " outline-none";
 
 const itemCls =

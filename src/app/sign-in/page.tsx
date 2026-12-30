@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { Window, WindowBar, WindowBody } from "@/components/window";
 import { APP_NAME } from "@/lib/app";
 import { googleEnabled } from "@/lib/auth";
 import { getCurrentMember } from "@/lib/session";
@@ -18,17 +19,13 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const message = typeof error === "string" ? (ERRORS[error] ?? ERRORS.default) : null;
 
   return (
-    <Card className="mx-auto max-w-md">
-      <CardHeader>
-        <CardTitle className="text-xl">
-          <h1>Sign in to {APP_NAME}</h1>
-        </CardTitle>
-        <CardDescription>Invitation only. Use the email address you were invited at.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {message && <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">{message}</p>}
+    <Window className="mx-auto w-full max-w-md">
+      <WindowBar title="Sign in" />
+      <WindowBody className="gap-5">
+        <PageHeader title={`Sign in to ${APP_NAME}`} description="Invitation only. Use the email address you were invited at." />
+        {message && <p className="rounded-md border border-warning-edge bg-warning p-3 text-sm text-warning-foreground">{message}</p>}
         <SignInForm googleEnabled={googleEnabled} />
-      </CardContent>
-    </Card>
+      </WindowBody>
+    </Window>
   );
 }

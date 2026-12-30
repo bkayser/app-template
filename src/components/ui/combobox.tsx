@@ -6,7 +6,7 @@ import { ChevronDown, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const inputCls =
-  "w-full rounded border border-input bg-background px-2.5 py-1.5 pr-8 text-sm " +
+  "w-full rounded-lg border border-input bg-card px-3 py-1.5 pr-8 text-sm " +
   " outline-none focus:ring-2 focus:ring-ring/50" +
   " disabled:pointer-events-none disabled:opacity-50";
 
@@ -16,7 +16,7 @@ const inputCls =
 // above the input and shove it to the top of the viewport. A bounded fallback
 // keeps it anchored to the input and scrolling internally.
 const popupCls =
-  "max-h-[min(16rem,var(--available-height,16rem))] w-[var(--anchor-width)] overflow-auto rounded border border-border bg-popover py-1 shadow-md outline-none";
+  "max-h-[min(16rem,var(--available-height,16rem))] w-[var(--anchor-width)] overflow-auto rounded-lg border border-edge bg-popover py-1 text-popover-foreground shadow-window outline-none";
 
 const itemCls =
   "flex cursor-default select-none items-center justify-between gap-2 px-3 py-1.5 text-sm outline-none" +
