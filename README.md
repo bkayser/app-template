@@ -119,6 +119,26 @@ shows every part live.
 - After `npx shadcn@latest add <name>`, check the new component on `/styleguide`: stock
   shadcn components pick up the colors and radius but not the pressable edges.
 
+### The three themes
+
+The same page under each theme. Only the theme file differs; the components are identical.
+
+**`drafting`** (default): navy ink on a cool gray desk, navy primary button. The strongest
+contrast.
+
+![The drafting theme: a games table in a white window on a cool gray dotted desk](docs/images/theme-drafting.png)
+
+**`kraft`**: a warm tan desk, near-black ink, amber primary button.
+
+![The kraft theme: the same games table on a warm tan dotted desk with an amber button](docs/images/theme-kraft.png)
+
+**`blueprint`**: a navy desk with white windows, seafoam primary button.
+
+![The blueprint theme: the same games table on a navy dotted desk with a seafoam button](docs/images/theme-blueprint.png)
+
+The screenshots are the "A data page" window on `/styleguide`. To retake them after a
+visual change, open that page under each theme at 1280 pixels wide.
+
 ## Static pages in markdown
 
 The text of a static page is a markdown file in `src/content`; `about.mdx`, `privacy.mdx` and
