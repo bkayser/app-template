@@ -84,6 +84,8 @@ Use the Tailwind classes these generate (`bg-primary`, `text-muted-foreground`,
   `edge` (the window frame), `control-edge` (pressable outlines).
 - **Action:** `primary`, `primary-foreground`, `primary-edge`, `ring` (focus and the
   active filter).
+- **Links in text and tables:** `text-info-foreground`, never `text-primary`, which is a
+  button fill and too pale for text in `kraft` and `blueprint`.
 - **Status:** `success`, `info`, `warning`, each with `-foreground`; `destructive` with
   `destructive-soft`. These are fill-and-text pairs: `bg-success text-success-foreground`.
 - **Depth:** `shadow-window`, `shadow-press`, `shadow-press-primary`, `shadow-well` (the
