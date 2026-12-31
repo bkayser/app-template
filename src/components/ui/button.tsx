@@ -3,8 +3,10 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
+// Each variant sets its own border color, never the base: buttonVariants() used on its own (on a
+// link) skips the class merging in cn(), and a base color would win over the variant's.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent text-sm font-medium whitespace-nowrap transition-[translate,box-shadow,background-color,filter] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border text-sm font-medium whitespace-nowrap transition-[translate,box-shadow,background-color,filter] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -14,12 +16,13 @@ const buttonVariants = cva(
         outline:
           "border-control-edge bg-card text-foreground shadow-press hover:bg-muted active:translate-y-[2px] active:shadow-none aria-expanded:bg-muted aria-pressed:border-ring aria-pressed:bg-info aria-pressed:shadow-press-ring",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "border-transparent hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "border-destructive/40 bg-destructive-soft text-destructive shadow-press hover:brightness-95 active:translate-y-[2px] active:shadow-none focus-visible:ring-destructive/20",
-        link: "text-primary underline-offset-4 hover:underline",
+        // Not text-primary: that is a button fill, too pale for text in kraft and blueprint.
+        link: "border-transparent text-info-foreground underline-offset-4 hover:underline",
       },
       size: {
         default:

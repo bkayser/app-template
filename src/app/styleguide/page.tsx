@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { CalendarX, ChevronDown, Plus, Search } from "lucide-react";
+import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { Meter, Stat } from "@/components/stat";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -97,6 +98,9 @@ export default async function StyleGuidePage() {
               <Button variant="ghost">Ghost</Button>
               <Button variant="destructive">Remove</Button>
               <Button variant="link">Link</Button>
+              <Link href="/styleguide" className={buttonVariants({ variant: "outline" })}>
+                Link styled as a button
+              </Link>
               <Button disabled>Disabled</Button>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -262,6 +266,7 @@ export default async function StyleGuidePage() {
                     <div className="flex flex-wrap gap-2">
                       <Button>Add game</Button>
                       <Button variant="outline">Import</Button>
+                      <Button variant="link">Details</Button>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <Badge variant="success">Filed</Badge>

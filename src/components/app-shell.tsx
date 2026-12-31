@@ -5,8 +5,8 @@ import { NavLinks } from "./nav-links";
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 rounded-lg text-lg font-bold outline-none focus-visible:ring-3 focus-visible:ring-desk-ring/60">
-      <span aria-hidden className="size-6 rounded-md bg-brand-mark shadow-[0_2px_0_var(--brand-mark-edge)]" />
+    <Link href="/" className="flex items-center gap-2.5 rounded-lg text-lg leading-tight font-bold outline-none focus-visible:ring-3 focus-visible:ring-desk-ring/60">
+      <span aria-hidden className="size-6 shrink-0 rounded-md bg-brand-mark shadow-[0_2px_0_var(--brand-mark-edge)]" />
       {APP_NAME}
     </Link>
   );
@@ -49,7 +49,7 @@ export function AppShell({ member, children }: { member: { name: string; role: s
   }
   return (
     <div className="flex min-h-full flex-col text-desk-foreground md:flex-row">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-3 px-4 pt-4 md:sticky md:top-0 md:h-dvh md:w-58 md:flex-col md:flex-nowrap md:items-stretch md:gap-1 md:px-3 md:py-5">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-3 px-4 pt-4 md:sticky md:top-0 md:h-dvh md:w-58 md:flex-col md:flex-nowrap md:items-stretch md:gap-1 md:overflow-y-auto md:px-3 md:py-5">
         <div className="mr-4 px-1 md:mr-0 md:px-3 md:pb-4">
           <Logo />
         </div>
