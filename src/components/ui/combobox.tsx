@@ -5,8 +5,9 @@ import { Combobox as C } from "@base-ui/react/combobox";
 import { ChevronDown, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// 16px below md, for the same reason as Input: iOS zooms in on smaller text.
 const inputCls =
-  "w-full rounded-lg border border-input bg-card px-3 py-1.5 pr-8 text-sm " +
+  "w-full rounded-lg border border-input bg-card px-3 py-1.5 pr-8 text-base md:text-sm " +
   " outline-none focus:ring-2 focus:ring-ring/50" +
   " disabled:pointer-events-none disabled:opacity-50";
 

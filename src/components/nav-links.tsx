@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { NAV } from "@/config/nav";
 import { cn } from "@/lib/utils";
 
-/** The sidebar links. Client-side only to know which one is the current page. */
-export function NavLinks({ isAdmin }: { isAdmin: boolean }) {
+/** The sidebar and phone drawer links. Client-side only to know which one is the current page. */
+export function NavLinks({ isAdmin, onNavigate }: { isAdmin: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <>
@@ -16,6 +16,7 @@ export function NavLinks({ isAdmin }: { isAdmin: boolean }) {
           <Link
             key={href}
             href={href}
+            onClick={onNavigate}
             aria-current={current ? "page" : undefined}
             className={cn(
               "flex items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-base font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-desk-ring/60",

@@ -40,7 +40,8 @@ be pressed), not from blur, gradients or glass. Text is dark ink on white at all
 | Token mapping, fonts, radius, shadows, desk | `src/app/globals.css` |
 | Which theme the app uses | `APP_THEME` in `src/lib/app.ts` |
 | Frame: desk, sidebar, footer | `src/components/app-shell.tsx`, `nav-links.tsx` |
-| Sidebar items | `src/config/nav.ts` |
+| Top bar and drawer on a phone | `src/components/phone-nav.tsx` |
+| Sidebar and drawer items | `src/config/nav.ts` |
 | Window, title bar, tabs, body | `src/components/window.tsx` |
 | Page title and actions | `src/components/page-header.tsx` |
 | Headline numbers, progress | `src/components/stat.tsx` |
@@ -135,8 +136,34 @@ app, so the build needs no network and nothing is fetched from Google at run tim
 - **Empty lists** show an `<EmptyState>` with the reason and the one next step.
 - **A sub-panel inside a window** (like "Add a member") is
   `rounded-lg border border-input p-4 shadow-well`. Don't nest a Window in a Window.
-- **Phone:** the sidebar becomes a wrapping row at the top; windows go full width; tables
-  scroll sideways inside their frame.
+
+## Phone
+
+The template handles the frame. Each app decides what its pages show on a small screen,
+because that depends on the data.
+
+What the template does below `md` (768px):
+
+- The sidebar becomes a sticky top bar with a menu button, which opens a drawer holding the
+  same links, the member's name and Sign out. Both read `src/config/nav.ts`, so a new item
+  shows up in both.
+- Windows go full width. Window tabs and tables scroll sideways inside their frame; the page
+  itself never does.
+- `Input` and `Combobox` use 16px text, because iOS Safari zooms the page when a field with
+  smaller text takes focus. Keep that in any new text field: `text-base md:text-sm`.
+
+What a page decides:
+
+- **Layout:** write the phone layout first and add columns with `sm:`, `md:` and `lg:`.
+- **Tables:** sideways scroll is fine for admin tools. For a table people really use on a
+  phone, hide the columns they can do without (`hidden md:table-cell`) or show a list
+  below `md`.
+- **Filters:** they wrap. If they fill the screen before the data starts, put them in a
+  `Sheet`.
+
+`e2e/phone.spec.ts` checks the drawer and that no page is wider than the phone. Add each new
+page to its list. It runs Chromium at phone size, so anything particular to Safari still
+needs a look on a real iPhone.
 
 ## Retrofitting an existing app
 
@@ -147,7 +174,7 @@ For an app already on shadcn/ui and Tailwind 4 (MentorMyGames):
 2. Set `data-theme` on `<html>`.
 3. Copy `src/components/window.tsx`, `page-header.tsx`, `stat.tsx`, `empty-state.tsx`,
    and the restyled `src/components/ui/` files (diff them against the app's own first).
-4. Swap the app's layout for `AppShell`, moving its nav items into `src/config/nav.ts`.
+4. Swap the app's layout for `AppShell` (with `nav-links.tsx` and `phone-nav.tsx`), moving its nav items into `src/config/nav.ts`.
 5. Page by page, wrap content in a `Window` and replace raw hues with tokens.
 
 For an app with hand-written CSS classes (KFF-Portal), steps 1 and 2 give the tokens; map

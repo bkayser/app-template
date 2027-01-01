@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SignOutButton } from "@/app/_components/sign-out-button";
 import { APP_NAME } from "@/lib/app";
 import { NavLinks } from "./nav-links";
+import { PhoneNav } from "./phone-nav";
 
 function Logo() {
   return (
@@ -30,7 +31,7 @@ function FooterLinks() {
 
 /**
  * The frame every page sits in: the dotted desk, and on it either the sidebar plus the page's
- * windows (signed in) or a single centered column (signed out and public pages).
+ * windows (signed in; below `md` the sidebar is a top bar with a drawer, phone-nav.tsx) or a single centered column (signed out and public pages).
  * Text placed straight on the desk uses text-desk-foreground; everything else goes in a Window.
  */
 export function AppShell({ member, children }: { member: { name: string; role: string } | null; children: React.ReactNode }) {
@@ -49,14 +50,18 @@ export function AppShell({ member, children }: { member: { name: string; role: s
   }
   return (
     <div className="flex min-h-full flex-col text-desk-foreground md:flex-row">
-      <header className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-3 px-4 pt-4 md:sticky md:top-0 md:h-dvh md:w-58 md:flex-col md:flex-nowrap md:items-stretch md:gap-1 md:overflow-y-auto md:px-3 md:py-5">
-        <div className="mr-4 px-1 md:mr-0 md:px-3 md:pb-4">
+      <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-edge bg-desk px-4 py-2 md:hidden">
+        <PhoneNav member={member} />
+        <Logo />
+      </header>
+      <header className="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col gap-1 overflow-y-auto px-3 py-5 md:flex">
+        <div className="px-3 pb-4">
           <Logo />
         </div>
-        <nav aria-label="Main" className="flex flex-wrap gap-1 md:flex-col md:flex-nowrap">
+        <nav aria-label="Main" className="flex flex-col gap-1">
           <NavLinks isAdmin={member.role === "admin"} />
         </nav>
-        <div className="ml-auto flex items-center gap-2 text-[0.9375rem] font-medium md:mt-auto md:ml-0 md:px-3">
+        <div className="mt-auto flex items-center gap-2 px-3 text-[0.9375rem] font-medium">
           <span className="min-w-0 flex-1 truncate">{member.name}</span>
           <SignOutButton />
         </div>

@@ -253,6 +253,25 @@ export default async function StyleGuidePage() {
       </Window>
 
       <Window>
+        <WindowBar title="Phone" meta="Below 768px" />
+        <WindowBody className="md:flex-row md:gap-8">
+          <div className="max-w-prose space-y-3 text-sm">
+            <p>The frame adapts by itself. Each page decides what matters on a small screen.</p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li>The sidebar becomes a top bar with a menu button that opens a drawer. Both read src/config/nav.ts.</li>
+              <li>Windows go full width. Window tabs and tables scroll sideways inside their frame; the page itself never does.</li>
+              <li>Fields use 16px text, so iOS doesn&apos;t zoom in when one takes focus.</li>
+              <li>Write the phone layout first and add columns with sm:, md: and lg:.</li>
+              <li>For a table people really use on a phone, hide the columns they can do without (hidden md:table-cell) or show a list below md.</li>
+            </ul>
+            <p className="text-muted-foreground md:hidden">On a wider screen, this shows your home page at phone width.</p>
+          </div>
+          {/* A real page in a narrow frame: its breakpoints follow the frame, so this is what a phone gets. */}
+          <iframe src="/" title="Home page at phone width" loading="lazy" className="hidden h-[640px] w-[390px] shrink-0 rounded-lg border border-edge shadow-window md:block" />
+        </WindowBody>
+      </Window>
+
+      <Window>
         <WindowBar title="Themes" meta="Set APP_THEME in src/lib/app.ts" />
         <WindowBody>
           <p className="text-sm text-muted-foreground">The same components under each theme file in src/app/themes.</p>
