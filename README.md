@@ -80,7 +80,7 @@ If any step fails, the push is cancelled. The last step is the full Playwright s
   `app_test` database each run and never touch `app_dev`.
 - **How it gets installed:** `npm install` runs the `prepare` script, which points git at
   `.husky/`. A fresh clone has no hook until `npm install` has run.
-- **How long:** about half a minute for the template's six flows. It grows with the suite.
+- **How long:** about half a minute for the template's six flows and four phone checks. It grows with the suite.
 - **To skip it once:** `git push --no-verify` (or `HUSKY=0 git push`). Say why in the
   commit or to whoever reviews it.
 - **To change what runs:** edit `.husky/pre-push`.
@@ -115,7 +115,9 @@ shows every part live.
 - Pick the theme with `APP_THEME` in `src/lib/app.ts`: `drafting` (default), `kraft` or
   `blueprint`. A theme is one file of CSS variables in `src/app/themes/`.
 - Every page puts its content in a `<Window>` (`src/components/window.tsx`). The sidebar
-  comes from `src/config/nav.ts`.
+  comes from `src/config/nav.ts`; below 768px it becomes a top bar with a menu drawer.
+- Phones: the frame is handled; what each page shows on a small screen is the app's call.
+  Add each new page to the list in `e2e/phone.spec.ts`. See `docs/DESIGN.md` → Phone.
 - After `npx shadcn@latest add <name>`, check the new component on `/styleguide`: stock
   shadcn components pick up the colors and radius but not the pressable edges.
 
