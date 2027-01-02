@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV } from "@/config/nav";
+import { isCurrent, navFor } from "@/config/nav";
 import { cn } from "@/lib/utils";
 
 /** The sidebar links. Client-side only to know which one is the current page. */
@@ -10,8 +10,8 @@ export function NavLinks({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
   return (
     <>
-      {NAV.filter((item) => isAdmin || !item.adminOnly).map(({ href, label, icon: Icon }) => {
-        const current = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+      {navFor(isAdmin).map(({ href, label, icon: Icon }) => {
+        const current = isCurrent(href, pathname);
         return (
           <Link
             key={href}

@@ -39,7 +39,7 @@ be pressed), not from blur, gradients or glass. Text is dark ink on white at all
 | Theme files (colors, edges) | `src/app/themes/*.css` |
 | Token mapping, fonts, radius, shadows, desk | `src/app/globals.css` |
 | Which theme the app uses | `APP_THEME` in `src/lib/app.ts` |
-| Frame: desk, sidebar, footer | `src/components/app-shell.tsx`, `nav-links.tsx` |
+| Frame: desk, sidebar, footer | `src/components/app-shell.tsx`, `nav-links.tsx`, `bottom-nav.tsx` |
 | Sidebar items | `src/config/nav.ts` |
 | Window, title bar, tabs, body | `src/components/window.tsx` |
 | Page title and actions | `src/components/page-header.tsx` |
@@ -135,8 +135,14 @@ app, so the build needs no network and nothing is fetched from Google at run tim
 - **Empty lists** show an `<EmptyState>` with the reason and the one next step.
 - **A sub-panel inside a window** (like "Add a member") is
   `rounded-lg border border-input p-4 shadow-well`. Don't nest a Window in a Window.
-- **Phone:** the sidebar becomes a wrapping row at the top; windows go full width; tables
+- **Phone** (below `md`): the sidebar's links move to a bar fixed to the bottom of the screen
+  (`src/components/bottom-nav.tsx`), an icon over a one-word label. Up to five links fit; with
+  more, the ones marked `phone` in `src/config/nav.ts` show and the rest go under More. The
+  header is one row: the mark, `APP_SHORT_NAME` and Sign out. Windows go full width; tables
   scroll sideways inside their frame.
+- **Touch:** inputs, selects and comboboxes are 16px below `md`, because iPhone Safari zooms
+  into a focused field with smaller text. On a touch screen (`pointer-coarse:`) buttons and
+  fields are 44px tall. These live in `src/components/ui/`; a page doesn't set them.
 
 ## Retrofitting an existing app
 

@@ -5,8 +5,9 @@ import { Combobox as C } from "@base-ui/react/combobox";
 import { ChevronDown, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// 16px below md and 44px tall on a touch screen, as in input.tsx.
 const inputCls =
-  "w-full rounded-lg border border-input bg-card px-3 py-1.5 pr-8 text-sm " +
+  "w-full rounded-lg border border-input bg-card px-3 py-1.5 pr-8 text-base md:text-sm pointer-coarse:min-h-11 " +
   " outline-none focus:ring-2 focus:ring-ring/50" +
   " disabled:pointer-events-none disabled:opacity-50";
 
@@ -19,7 +20,7 @@ const popupCls =
   "max-h-[min(16rem,var(--available-height,16rem))] w-[var(--anchor-width)] overflow-auto rounded-lg border border-edge bg-popover py-1 text-popover-foreground shadow-window outline-none";
 
 const itemCls =
-  "flex cursor-default select-none items-center justify-between gap-2 px-3 py-1.5 text-sm outline-none" +
+  "flex cursor-default select-none items-center justify-between gap-2 px-3 py-1.5 text-base outline-none md:text-sm pointer-coarse:min-h-11" +
   " hover:bg-muted data-[highlighted]:bg-muted data-[disabled]:opacity-50 data-[disabled]:pointer-events-none";
 
 interface ComboboxItemProps {

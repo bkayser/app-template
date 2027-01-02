@@ -5,8 +5,9 @@ import { Select as S } from "@base-ui/react/select";
 import { ChevronDown, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// 16px below md and 44px tall on a touch screen, as in input.tsx.
 const triggerCls =
-  "rounded-lg border border-control-edge bg-card px-3 py-1.5 text-sm shadow-press " +
+  "rounded-lg border border-control-edge bg-card px-3 py-1.5 text-base shadow-press md:text-sm pointer-coarse:min-h-11 " +
   " flex items-center justify-between gap-2 text-left outline-none" +
   " focus-visible:ring-2 focus-visible:ring-ring/50" +
   " disabled:pointer-events-none disabled:opacity-50";
@@ -16,7 +17,7 @@ const popupCls =
   " outline-none";
 
 const itemCls =
-  "flex cursor-default select-none items-center justify-between gap-2 rounded px-3 py-1.5 text-sm outline-none" +
+  "flex cursor-default select-none items-center justify-between gap-2 rounded px-3 py-1.5 text-base outline-none md:text-sm pointer-coarse:min-h-11" +
   " hover:bg-muted data-[highlighted]:bg-muted data-[disabled]:opacity-50 data-[disabled]:pointer-events-none";
 
 interface SelectProps {

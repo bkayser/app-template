@@ -1,5 +1,7 @@
 /** NEW APP: the name shown in the header, page title and sign-in email. */
 export const APP_NAME = "App Template";
+/** NEW APP: the name where the full one doesn't fit, such as a phone's header. Two words at most. */
+export const APP_SHORT_NAME = "App Template";
 
 /** NEW APP: who runs the app and how to reach them, as named on the public pages. */
 export const OPERATOR = "Example Operator";

@@ -108,7 +108,8 @@ Each rule has its reason, so you can judge cases the rule doesn't name. The ones
   `src/lib/app.ts`; token mapping, fonts and shadows in `src/app/globals.css`. Every page
   puts its content in a `<Window>` (`src/components/window.tsx`: `WindowBar`, `WindowTabs`,
   `WindowBody`) with a `<PageHeader>`; the frame is `src/components/app-shell.tsx` and the
-  sidebar is `src/config/nav.ts`. Also `stat.tsx` (`Stat`, `Meter`) and `empty-state.tsx`.
+  sidebar is `src/config/nav.ts`. On a phone its links are a bar at the bottom (`bottom-nav.tsx`;
+  `e2e/phone.spec.ts`). Also `stat.tsx` (`Stat`, `Meter`) and `empty-state.tsx`.
   A new look is a new theme file, never a component edit. Numbers get the `num` class.
 - `src/content/*.mdx` — the text of static pages, in markdown. A page in `src/app` imports the
   file and wraps it in `<Prose>` (`src/components/prose.tsx`). Write static text here, not as
