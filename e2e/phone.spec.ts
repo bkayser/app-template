@@ -1,78 +1,97 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN } from "./env";
-import { signIn, sql } from "./helpers";
+import { signIn } from "./helpers";
 
-// The app on a phone. Every other file runs at desktop size, which is how we know desktop didn't move.
-const PHONE = { width: 390, height: 844 };
+// Runs in the "phone" project (playwright.config.ts). It reads and signs in but changes no
+// data, so it doesn't matter what flows.spec.ts left behind.
 
-// Its own member: the flows remove the shared one.
-const MEMBER = "phone-member@example.com";
+/** NEW APP: add each page. None may be wider than the phone; wide content scrolls in its own frame. */
+const PUBLIC_PAGES = ["/sign-in", "/about", "/privacy", "/terms"];
+const MEMBER_PAGES = ["/", "/admin", "/styleguide"];
 
-test.use({ viewport: PHONE, hasTouch: true });
+async function expectFits(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  // Against the device width, not innerWidth: a phone browser widens that to fit what overflows.
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width, `${path} is wider than the phone`).toBeLessThanOrEqual(page.viewportSize()!.width);
+}
 
-test.beforeAll(async () => {
-  await sql(`insert into members (name, email, role) values ('Pat Phone', $1, 'member') on conflict do nothing`, [MEMBER]);
-});
-
-const bar = (page: Page) => page.getByRole("navigation", { name: "Main" });
-
-test("the sidebar's links are a bar at the bottom, and the header is one row", async ({ page }) => {
+test("no page scrolls sideways", async ({ page }) => {
+  for (const path of PUBLIC_PAGES) await expectFits(page, path);
   await signIn(page, ADMIN);
-  await expect(bar(page).getByRole("link")).toHaveText(["Home", "Admin", "Style guide"]);
-  // Three links fit, so there is no More.
-  await expect(bar(page).getByRole("button")).toHaveCount(0);
-  await expect(bar(page).locator("[aria-current]")).toHaveText(["Home"]);
-  expect((await page.getByRole("banner").boundingBox())!.height).toBeLessThan(64);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width);
-
-  await bar(page).getByRole("link", { name: "Style guide" }).click();
-  await expect(page).toHaveURL(/\/styleguide$/);
-  await expect(bar(page).locator("[aria-current]")).toHaveText(["Style guide"]);
-  // The bar's bottom edge is the screen's, wherever the page is scrolled to.
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const box = (await bar(page).boundingBox())!;
-  expect(Math.round(box.y + box.height)).toBe(PHONE.height);
-  // Nothing is left under the bar: the footer's links end above it.
-  const footer = (await page.getByRole("navigation", { name: "Footer" }).boundingBox())!;
-  expect(footer.y + footer.height).toBeLessThanOrEqual(box.y);
+  for (const path of MEMBER_PAGES) await expectFits(page, path);
 });
 
-test("a member's bar has no admin links", async ({ page }) => {
-  await signIn(page, MEMBER);
-  await expect(bar(page).getByRole("link")).toHaveText(["Home"]);
+test("the menu opens the navigation, and closes when it is used", async ({ page }) => {
+  await signIn(page, ADMIN);
+  const nav = page.getByRole("navigation", { name: "Main" });
+  const menu = page.getByRole("button", { name: "Menu" });
+  await expect(menu).toBeVisible();
+  await expect(nav).toBeHidden();
+
+  await menu.click();
+  await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "Admin" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(nav).toBeHidden();
+
+  // The link to the page you are on goes nowhere, but still closes the drawer.
+  await menu.click();
+  await nav.getByRole("link", { name: "Admin" }).click();
+  await expect(nav).toBeHidden();
+
+  await menu.click();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(nav).toBeHidden();
+
+  await menu.click();
+  await expect(nav).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(nav).toBeHidden();
+});
+
+test("turning the phone sideways swaps the drawer for the sidebar", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.setViewportSize({ width: 863, height: 360 });
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+});
+
+test("signing out from the menu", async ({ page }) => {
+  await signIn(page, ADMIN);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/sign-in/);
+  await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
 });
 
 test("fields don't make an iPhone zoom, and controls are big enough to tap", async ({ page }) => {
   // Safari zooms into a focused field whose text is under 16px.
-  const sizes = () => page.locator("input:not([type=hidden]), [role=combobox]").evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+  const fields = page.getByRole("main").locator("input:not([type=hidden]):not([aria-hidden=true]), [role=combobox]");
+  const sizes = () => fields.evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
   await page.goto("/sign-in");
   expect(await sizes()).toEqual([16]);
   await signIn(page, ADMIN);
   await page.goto("/admin");
-  const found = await sizes();
-  expect(found.length).toBeGreaterThan(1);
-  expect(Math.min(...found)).toBe(16);
+  // Name, Email and the Role select.
+  expect(await sizes()).toEqual([16, 16, 16]);
 
   // A touch screen gets 44px targets.
   expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
-  for (const control of [page.getByRole("button", { name: "Sign out" }), ...(await page.getByRole("main").locator("input:not([type=hidden]):not([aria-hidden=true]), [role=combobox]").all())]) {
+  for (const control of [page.getByRole("button", { name: "Add member" }), ...(await fields.all())]) {
     expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
 });
 
 test("a window bar fits its window", async ({ page }) => {
   await signIn(page, ADMIN);
-  for (const path of ["/", "/admin", "/styleguide"]) {
+  for (const path of MEMBER_PAGES) {
     await page.goto(path);
-    for (const el of await page.locator("[data-slot=window-bar]").all()) expect(await el.evaluate((e) => e.scrollWidth - e.clientWidth), path).toBe(0);
+    for (const bar of await page.locator("[data-slot=window-bar]").all()) expect(await bar.evaluate((el) => el.scrollWidth - el.clientWidth), path).toBe(0);
   }
-});
-
-test("at desktop size the links are in the sidebar and there is no bar", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await signIn(page, ADMIN);
-  // The bottom bar is hidden, so the one navigation is the sidebar.
-  await expect(bar(page)).toHaveCount(1);
-  await expect(bar(page).getByRole("link")).toHaveText(["Home", "Admin", "Style guide"]);
-  expect((await bar(page).boundingBox())!.y).toBeLessThan(400);
 });

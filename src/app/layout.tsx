@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import "@fontsource-variable/ibm-plex-sans";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
@@ -13,9 +13,6 @@ export const metadata: Metadata = {
   // NEW APP: remove for a public site.
   robots: { index: false, follow: false },
 };
-
-// "cover" lets the phone's bottom bar read the safe area under it (the iPhone's home indicator).
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const member = await getCurrentMember();
