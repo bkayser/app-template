@@ -19,8 +19,9 @@ export function Window({ className, ...props }: React.ComponentProps<"section">)
 export function WindowBar({ title, meta, className }: { title: React.ReactNode; meta?: React.ReactNode; className?: string }) {
   return (
     <div data-slot="window-bar" className={cn("flex items-center gap-3 border-b border-input px-4 py-2 text-sm font-semibold", className)} style={{ background: "var(--window-bar)" }}>
-      <span className="min-w-0 flex-1 truncate">{title}</span>
-      {meta && <span className="shrink-0 font-normal text-muted-foreground">{meta}</span>}
+      {/* The title always shows; a long meta is the one cut short. */}
+      <span className="max-w-[60%] min-w-0 shrink-0 truncate">{title}</span>
+      {meta && <span className="ml-auto min-w-0 truncate font-normal text-muted-foreground">{meta}</span>}
     </div>
   );
 }

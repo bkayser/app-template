@@ -69,3 +69,29 @@ test("signing out from the menu", async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-in/);
   await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
 });
+
+test("fields don't make an iPhone zoom, and controls are big enough to tap", async ({ page }) => {
+  // Safari zooms into a focused field whose text is under 16px.
+  const fields = page.getByRole("main").locator("input:not([type=hidden]):not([aria-hidden=true]), [role=combobox]");
+  const sizes = () => fields.evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+  await page.goto("/sign-in");
+  expect(await sizes()).toEqual([16]);
+  await signIn(page, ADMIN);
+  await page.goto("/admin");
+  // Name, Email and the Role select.
+  expect(await sizes()).toEqual([16, 16, 16]);
+
+  // A touch screen gets 44px targets.
+  expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+  for (const control of [page.getByRole("button", { name: "Add member" }), ...(await fields.all())]) {
+    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("a window bar fits its window", async ({ page }) => {
+  await signIn(page, ADMIN);
+  for (const path of MEMBER_PAGES) {
+    await page.goto(path);
+    for (const bar of await page.locator("[data-slot=window-bar]").all()) expect(await bar.evaluate((el) => el.scrollWidth - el.clientWidth), path).toBe(0);
+  }
+});

@@ -149,8 +149,13 @@ What the template does below `md` (768px):
   shows up in both.
 - Windows go full width. Window tabs and tables scroll sideways inside their frame; the page
   itself never does.
-- `Input` and `Combobox` use 16px text, because iOS Safari zooms the page when a field with
-  smaller text takes focus. Keep that in any new text field: `text-base md:text-sm`.
+- `Input`, `Select` and `Combobox` use 16px text, because iOS Safari zooms the page when a
+  field with smaller text takes focus. Keep that in any new text field: `text-base md:text-sm`.
+
+And on a touch screen at any width (`pointer-coarse:`): buttons (except the `xs` and icon
+sizes), fields and the items in a select's list are 44px tall. A page doesn't set this.
+
+A window bar always shows its title; long text beside it is the part cut short.
 
 What a page decides:
 
